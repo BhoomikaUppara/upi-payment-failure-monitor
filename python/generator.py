@@ -12,7 +12,7 @@ conn = mysql.connector.connect(
 cur = conn.cursor()
 
 # bank: failure probability (simulated)
-banks = {"SBI": 0.08, "HDFC": 0.03, "ICICI": 0.04, "Axis": 0.05}
+banks = {"SBI": 0.08, "HDFC": 0.03, "ICICI": 0.04, "Axis": 0.05, "Canara": 0.06}
 cities = ["Bengaluru", "Hyderabad", "Chennai", "Mumbai", "Anantapur"]
 categories = ["Food", "Grocery", "Travel", "Recharge", "Shopping"]
 
