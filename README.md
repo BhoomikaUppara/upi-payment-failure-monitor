@@ -14,6 +14,7 @@ Python generator -> MySQL -> SQL / pandas -> Streamlit dashboard
 - Alert when overall failure rate crosses 10% in the last 5 minutes
 - Bank alert when a bank crosses 15% (minimum 20 transactions)
 - Rule-based root cause analysis button
+- AI assistant (Llama 3.2 via Ollama) suggests next steps; Python does the calculations.
 
 ## Screenshots
 ![Dashboard](docs/dashboard.png)
