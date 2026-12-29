@@ -2,12 +2,14 @@
 import pandas as pd
 import streamlit as st
 import mysql.connector
+import ollama
 from dotenv import load_dotenv
 
 load_dotenv()
 st.set_page_config(page_title="UPI Pulse", layout="wide")
 st.title("UPI Pulse: Live Payment Monitor")
 st.caption("Simulated data")
+
 
 def run_query(sql):
     conn = mysql.connector.connect(
@@ -19,6 +21,15 @@ def run_query(sql):
     df = pd.DataFrame(cur.fetchall())
     conn.close()
     return df
+
+
+def recent_data():
+    df = run_query("SELECT bank, amount, status FROM transactions "
+                   "WHERE txn_time >= NOW() - INTERVAL 5 MINUTE")
+    if not df.empty:
+        df["failed"] = df["status"] == "FAILED"
+    return df
+
 
 @st.fragment(run_every=5)
 def live():
@@ -58,17 +69,15 @@ def live():
     st.dataframe(df.sort_values("txn_id", ascending=False)
                    .head(10).drop(columns="failed"), hide_index=True)
 
+
 live()
-
-
 
 st.subheader("Why are failures high?")
 if st.button("Analyze last 5 minutes"):
-    df = run_query("SELECT bank, amount, status FROM transactions WHERE txn_time >= NOW() - INTERVAL 5 MINUTE")
+    df = recent_data()
     if df.empty:
         st.warning("No recent data. Is the generator running?")
     else:
-        df["failed"] = df["status"] == "FAILED"
         rates = df.groupby("bank")["failed"].mean() * 100
         worst = rates.idxmax()
         others = df[df["bank"] != worst]["failed"].mean() * 100
@@ -79,3 +88,24 @@ if st.button("Analyze last 5 minutes"):
             st.write(f"Action: check {worst} server status and inform customer support.")
         else:
             st.write(f"No major issue. Highest is {worst} at {rates[worst]:.1f}%.")
+
+st.subheader("AI assistant")
+if st.button("Explain with AI"):
+    df = recent_data()
+    if df.empty:
+        st.warning("No recent data. Is the generator running?")
+    else:
+        rates = df.groupby("bank")["failed"].mean() * 100
+        worst = rates.idxmax()
+        # Python decides, AI only explains
+        if rates[worst] > 15:
+            fact = f"{worst} failure rate is {rates[worst]:.1f}%, above the 15% limit."
+        else:
+            fact = f"No problem. Highest is {worst} at {rates[worst]:.1f}%, within the 15% limit."
+        st.write(fact)
+        if rates[worst] > 15:
+            prompt = ("You support a UPI payments operations team. This is about failed payments. "
+                      f"{fact} In 2 short sentences, suggest next steps. Do not mention other numbers.")
+            with st.spinner("Thinking..."):
+                reply = ollama.chat(model="llama3.2", messages=[{"role": "user", "content": prompt}])
+            st.write(reply["message"]["content"])
