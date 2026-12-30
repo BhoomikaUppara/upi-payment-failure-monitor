@@ -27,3 +27,8 @@ Python generator -> MySQL -> SQL / pandas -> Streamlit dashboard
 3. Create `.env` with `DB_PASSWORD=your_password`
 4. `python python/generator.py`
 5. In a second terminal: `streamlit run python/dashboard.py`
+
+## Power BI report
+Bank-wise failure rate, city-wise failed value and failure trend over time.
+
+![Power BI](docs/powerbi.png)
